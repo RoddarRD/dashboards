@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI and the Workforce: Executive Dashboard</title>
+<style>
+:root{--bg:#f2f4f8;--card:#fff;--ink:#1b2a41;--mut:#5b6678;--line:#dde2ea;--pri:#2f4bb8;--pri2:#c9d3f5;--warn:#c47f00;--ok:#16808a;--bad:#b3343f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1624;--card:#182236;--ink:#e8edf6;--mut:#9aa7bd;--line:#2a3750;--pri:#8ea2ff;--pri2:#2b3a73;--warn:#f0b13a;--ok:#4cc3cc;--bad:#ff7a85;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:700;line-height:1.2;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 18px 60px}
+header h1{font-size:clamp(26px,4.4vw,40px);max-width:22 em}
+header p{color:var(--mut);max-width:70ch;margin:10px 0 0}
+section{margin-top:34px}h2{font-size:22px;margin-bottom:4px}.sub{color:var(--mut);margin:0 0 14px;max-width:75ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:22px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;border-top:4px solid var(--pri);cursor:help}
+.tile.w{border-top-color:var(--warn)}.tile.o{border-top-color:var(--ok)}
+.tile b{display:block;font:700 30px Georgia,serif}.tile span{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.bar{display:grid;grid-template-columns:140px 1fr 46px;gap:8px;align-items:center;padding:3px 6px;border-radius:6px;cursor:pointer;font-size:13px}
+.bar:hover,.bar:focus-visible{background:var(--bg);outline:none}.bar.sel{background:var(--pri2)}
+.trk{height:14px;background:var(--bg);border-radius:7px;overflow:hidden}.fill{height:100%;background:var(--pri);border-radius:7px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:12px}
+.ctl label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+select,input[type=search]{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
+button{font:inherit;padding:7px 12px;border:1px solid var(--pri);background:transparent;color:var(--pri);border-radius:7px;cursor:pointer}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.occ{display:grid;grid-template-columns:minmax(150px,230px) 1fr 50px;gap:8px;font-size:13px;padding:3px 0;align-items:center}
+.occ small{color:var(--mut);display:block}
+.hist{display:flex;align-items:flex-end;gap:6px;height:170px;margin-top:6px}
+.hist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;color:var(--mut);height:100%}
+.hist i{display:block;width:100%;background:var(--pri);border-radius:4px 4px 0 0;min-height:2px}
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.story .card{border-left:4px solid var(--ok)}.story .card.w{border-left-color:var(--warn)}
+.story h3{font-size:16px;margin-bottom:6px}.story p{margin:0;font-size:14px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}
+.act{counter-reset:a;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.act li{counter-increment:a;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 50px;position:relative}
+.act li:before{content:counter(a);position:absolute;left:14px;top:11px;width:26px;height:26px;border-radius:50%;background:var(--pri);color:var(--card);display:grid;place-items:center;font-weight:700}
+.act b{display:block}.note{font-size:12px;color:var(--mut);margin-top:8px}
+.split{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:8px 0;font-size:13px;color:#fff}
+.split div{display:grid;place-items:center}
+#tip{position:fixed;z-index:9;max-width:290px;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:7px;font-size:12.5px;pointer-events:none;opacity:0;transition:opacity .1s;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+footer ol{font-size:12.5px;color:var(--mut);padding-left:18px}footer a{color:var(--pri)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--pri2);color:var(--ink)}
+
+/* Executive-dashboard refinements */
+:root{
+  --bg:#f4f6fb;--card:#ffffff;--ink:#17243a;--mut:#5e6b80;
+  --line:#e1e7f0;--pri:#3156b8;--pri2:#e8edff;--warn:#c17b16;
+  --ok:#147d78;--bad:#b3343f;color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#101827;--card:#182438;--ink:#edf2fb;--mut:#aab6c9;
+    --line:#2b3a52;--pri:#91a8ff;--pri2:#2b3c68;--warn:#f2b84e;
+    --ok:#55c5bd;--bad:#ff8790;color-scheme:dark
+  }
+}
+body{font-size:15px;line-height:1.58}
+.wrap{max-width:1280px;padding:34px 26px 72px}
+header{
+  position:relative;overflow:hidden;padding:34px 36px 32px;
+  border:1px solid var(--line);border-radius:20px;
+  background:linear-gradient(120deg,var(--card) 0%,var(--card) 68%,var(--pri2) 150%);
+  box-shadow:0 12px 34px rgba(26,45,82,.07)
+}
+header:after{
+  content:"";position:absolute;right:-55px;top:-90px;width:270px;height:270px;
+  border:34px solid var(--pri2);border-radius:50%;opacity:.55;pointer-events:none
+}
+header h1{position:relative;z-index:1;max-width:850px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(29px,4vw,44px);letter-spacing:-.035em}
+header p{position:relative;z-index:1;max-width:78ch;font-size:15px;line-height:1.7}
+.tag{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:10px;padding:5px 10px}
+section{margin-top:42px}
+h2{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(20px,2.2vw,25px);letter-spacing:-.02em;margin-bottom:7px}
+.sub{font-size:14px;line-height:1.65;margin-bottom:18px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:20px}
+.tile,.card{border-radius:14px;box-shadow:0 5px 18px rgba(25,43,78,.035)}
+.tile{padding:18px 18px 17px;border-top-width:4px;transition:transform .18s ease,box-shadow .18s ease}
+.tile:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(25,43,78,.09)}
+.tile b{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(25px,2.7vw,34px);letter-spacing:-.04em}
+.tile span{display:block;line-height:1.45;margin-top:4px}
+.grid2{gap:16px}
+.card{padding:20px}
+.bar{grid-template-columns:minmax(118px,155px) minmax(80px,1fr) 48px;gap:10px;padding:6px 8px;font-size:12.5px}
+.trk{height:12px;border-radius:99px;background:color-mix(in srgb,var(--bg) 85%,var(--line))}
+.fill{border-radius:99px;transition:width .25s ease}
+.bar.sel{background:var(--pri2);font-weight:650}
+.ctl{gap:12px 18px;margin-bottom:18px}
+.ctl label{font-weight:600}
+select,input[type=search],input[type=range]{margin-top:3px}
+select,input[type=search]{min-height:38px}
+button{min-height:38px;font-weight:650;transition:background .15s ease,color .15s ease}
+button:hover{background:var(--pri);color:#fff}
+.occ{grid-template-columns:minmax(175px,260px) minmax(80px,1fr) 52px;gap:12px;padding:6px 0}
+.occ b{font-variant-numeric:tabular-nums}
+.hist{height:180px;gap:8px}
+.hist div{font-size:10.5px;line-height:1.35;text-align:center}
+.hist i{max-width:42px;border-radius:5px 5px 0 0;opacity:.9}
+.story{gap:14px}
+.story .card{padding:18px 20px;border-left-width:4px}
+.story h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px}
+.story p{line-height:1.6}
+table{font-size:13px}
+th,td{padding:10px 9px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.act{gap:12px}
+.act li{border-radius:13px;padding:15px 16px 15px 54px;line-height:1.55}
+.act li:before{top:14px}
+.act b{margin-bottom:3px}
+.note{line-height:1.55}
+footer{margin-top:42px;padding-top:4px}
+footer section{padding:22px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+footer ol{line-height:1.7}
+#tip{max-width:min(320px,calc(100vw - 24px));line-height:1.5;border:1px solid var(--line)}
+@media(max-width:700px){
+  .wrap{padding:16px 12px 48px}
+  header{padding:25px 21px;border-radius:15px}
+  header:after{width:170px;height:170px;right:-80px;top:-70px;border-width:22px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .tile{padding:14px 12px}
+  .tile b{font-size:25px}
+  .card{padding:15px}
+  .bar{grid-template-columns:minmax(100px,125px) minmax(60px,1fr) 42px;gap:7px;padding:5px 3px;font-size:11px}
+  .occ{grid-template-columns:minmax(125px,1.1fr) minmax(55px,1fr) 44px;gap:7px;font-size:11px}
+  .hist{gap:3px}
+  .hist div{font-size:9px}
+  .ctl label{width:100%}
+  select,input[type=search]{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important}
+}
+
+</style></head><body><div class="wrap">
+<header>
+<span class="tag">Workforce Intelligence briefing</span>
+<h1 style="margin-top:10px">AI could do far more of our work than it does today, and so far it has not raised unemployment.</h1>
+<p>This briefing brings together Anthropic’s March 2026 “Labor market impacts of AI” study and appendix, the 2025 “Which economic tasks are performed with AI?” paper, and occupation-level exposure data covering 756 occupations. Explore the charts and filters to see where AI use is concentrated, what early labor-market signals show, and where leaders may want to monitor change.</p>
+</header>
+
+<div class="tiles" id="tiles"></div>
+
+<section>
+<h2>1. Where AI is already doing work</h2>
+<p class="sub">Average “observed exposure” by occupation group: the share of a job’s time that AI is seen performing or speeding up in real use. Click a group to filter everything below.</p>
+<div class="grid2">
+<div class="card"><div id="groups"></div><p class="note">Source: occupation-level exposure dataset; simple average across occupations in each group (not weighted by employment).</p></div>
+<div class="card"><h3 style="font-size:16px">How exposure is spread across 756 occupations</h3>
+<p class="sub" style="margin:4px 0 0">More than half of occupations record zero observed exposure; a smaller group shows substantial AI task coverage.</p>
+<div class="hist" id="hist"></div><p class="note" id="histnote"></p>
+<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+<h3 style="font-size:16px">Theory vs. reality, Computer &amp; Math</h3>
+<div class="split" style="background:var(--pri2)" data-tip="Theoretical capability: LLMs could speed up 94% of tasks in Computer &amp; Math (Eloundou et al. 2023, via Anthropic study)."><div style="width:33%;background:var(--pri)" data-tip="Observed: Claude currently covers 33% of tasks in this category.">33% seen</div><div style="flex:1;color:var(--ink)">94% possible</div></div>
+<p class="note">The gap is the headroom: capability exists, adoption has not caught up.</p></div>
+</div></section>
+
+<section>
+<h2>2. Which roles are most exposed</h2>
+<p class="sub">Use the filters to build a shortlist for your own workforce. Roles above 30% exposure are where AI already covers a meaningful slice of the day.</p>
+<div class="card">
+<div class="ctl">
+<label>Occupation group<select id="fg"></select></label>
+<label>Minimum exposure: <b id="tv">30%</b><input type="range" id="th" min="30" max="70" value="30" step="5"></label>
+<label>Search role<input type="search" id="q" placeholder="e.g. analyst"></label>
+<button id="rs">Reset filters</button></div>
+<div id="occs"></div>
+<p class="note">Showing the 60 most exposed roles. The display includes the 60 highest-exposure occupations in the source dataset.</p></div>
+</section>
+
+<section>
+<h2>3. Is it hurting workers yet?</h2>
+<p class="sub">The study tests for rising unemployment among the most exposed workers compared with unexposed workers. Three checks, one early warning.</p>
+<div class="story">
+<div class="card" data-tip="Difference-in-differences estimate after ChatGPT’s release: +0.0020 (SE 0.0019). Statistically indistinguishable from zero. Detectable effects start around 1 percentage point."><h3>Unemployment: no signal</h3><p>Gap between top-quartile and unexposed workers is unchanged since late 2022. Pooled effect +0.2 pts, not significant.</p></div>
+<div class="card" data-tip="Using unemployment-insurance claims instead of survey data: pooled effect +0.1 percentage points, insignificant. Results also hold when the cutoff for ‘exposed’ moves from the median to the 95th percentile."><h3>Cross-check: same answer</h3><p>Insurance-claims data, a sturdier source than surveys, points the same way. Raising the exposure bar does not change it.</p></div>
+<div class="card w" data-tip="Monthly job-start rate for workers aged 22 to 25 fell about 14% versus 2022 in exposed occupations (SE 7.2, barely significant). No drop for workers over 25. Alternatives: staying put, other jobs, school, or survey error."><h3>Early warning: young hiring</h3><p>Job starts for 22 to 25 year olds into exposed roles dropped about 14%. Tentative, but it echoes outside research.</p></div>
+</div></section>
+
+<section>
+<h2>4. Who sits in exposed roles</h2>
+<p class="sub">Exposed workers look different from the usual picture of automation risk: more educated, better paid, more often women.</p>
+<div class="grid2">
+<div class="card"><table><tr><th>Worker profile (CPS, 2022)</th><th>Unexposed</th><th>Top quartile</th></tr>
+<tr><td>Female</td><td>38.8%</td><td>54.4%</td></tr><tr><td>Graduate degree</td><td>4.5%</td><td>17.4%</td></tr>
+<tr><td>Bachelor’s degree</td><td>13.3%</td><td>37.1%</td></tr><tr><td>Hourly wage</td><td>$22.23</td><td>$32.69</td></tr>
+<tr><td>Union member</td><td>11.7%</td><td>5.3%</td></tr><tr><td>Average age</td><td>41.0</td><td>42.9</td></tr></table></div>
+<div class="card"><h3 style="font-size:16px">How people use Claude: automate vs. augment</h3>
+<div class="split"><div style="width:43%;background:var(--warn)" data-tip="Automation (43%): directive, one-shot delegation (27.8%) and feedback-loop work (14.8%). Counts double in the exposure score.">Automate 43%</div><div style="flex:1;background:var(--ok)" data-tip="Augmentation (57%): task iteration (31.3%), learning (23.3%), validation (2.8%). Counts half in the exposure score.">Augment 57%</div></div>
+<p class="note">Early 2025 sample. Automation weighs more because it is the pattern most likely to replace labor rather than assist it.</p>
+<h3 style="font-size:16px;margin-top:12px">Projected job growth falls as exposure rises</h3>
+<p class="sub" style="margin:4px 0 0" data-tip="BLS 2024 to 2034 projections regressed on observed exposure, weighted by employment. Slope −6.07 (SE 1.32), R² 0.027: a real but weak relationship.">Each 10 points of exposure maps to roughly 0.6 points lower BLS growth through 2034. A weak signal, not a forecast.</p></div>
+</div></section>
+
+<section>
+<h2>5. What to do next</h2>
+<p class="sub">Analyst recommendations drawn from the findings, not from the study itself.</p>
+<ol class="act">
+<li><b>Map your roles to task exposure</b>Start with positions at 30% or higher in section 2 (programming, customer service, data entry, analysis, records). Ask which tasks, not which jobs, are shifting.</li>
+<li><b>Protect the entry-level pipeline</b>The one early signal is slower hiring of 22 to 25 year olds. Track junior hiring in exposed functions monthly so a talent gap does not appear in three years.</li>
+<li><b>Decide augment vs. automate, task by task</b>Automation moves the exposure score most. Pick deliberately where people stay in the loop.</li>
+<li><b>Invest in the middle tier of skills</b>Usage peaks in roles needing a bachelor’s degree (1.5 times their workforce share) and is lowest at the extremes.</li>
+<li><b>Set tripwires</b>The study can detect about a 1 point differential rise in unemployment. Review quarterly: exposed-vs-unexposed unemployment, junior job starts, and your own task coverage.</li>
+</ol></section>
+
+<footer><section><h2>References and caveats</h2>
+<ol>
+<li>Massenkoff &amp; McCrory (2026), <a href="https://www.anthropic.com/research/labor-market-impacts">Labor market impacts of AI: A new measure and early evidence</a>, and its Appendix. Observed exposure data on <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex">Hugging Face</a>.</li>
+<li>Handa et al. (2025), Which Economic Tasks are Performed with AI? Evidence from Millions of Claude Conversations, arXiv:2503.04761.</li>
+<li>Eloundou et al. (2023), GPTs are GPTs (theoretical capability); Brynjolfsson et al. (2025) on young-worker employment; BLS Employment Projections 2024 to 2034.</li>
+<li>Caveats: exposure reflects Claude usage only, not all AI. In the occupation-level dataset, 54% of occupations score zero (unweighted); the study reports 30% of workers, weighted by employment. Survey-based hiring results are tentative. Correlation with BLS growth is weak.</li></ol></section></footer>
+</div><div id="tip" role="tooltip"></div>
+<script>
+const G=[["Management",.097,35,.257,3],["Business & Finance",.177,29,.138,5],["Computer & Math",.379,21,0,14],["Architecture & Eng.",.038,34,.441,0],["Life & Social Science",.122,46,.217,6],["Community & Social Svc",.052,12,.5,0],["Legal",.216,7,0,2],["Education & Library",.129,57,.316,9],["Arts & Media",.142,34,.294,7],["Healthcare Practitioners",.041,65,.615,2],["Healthcare Support",.049,16,.688,1],["Protective Service",.012,21,.81,0],["Food Service",.009,15,.8,0],["Grounds Maintenance",.025,8,.625,0],["Personal Care",.019,27,.704,0],["Sales",.236,20,.15,6],["Office & Admin",.191,50,.2,12],["Agriculture",.002,11,.909,0],["Construction",.004,56,.875,0],["Install & Repair",.007,50,.86,0],["Production",.008,98,.816,0],["Transportation",.006,44,.909,0]].sort((a,b)=>b[1]-a[1]);
+const T=[["Computer Programmers","Computer & Math",.745],["Customer Service Representatives","Office & Admin",.701],["Data Entry Keyers","Office & Admin",.671],["Medical Records Specialists","Healthcare Practitioners",.667],["Market Research Analysts and Marketing Specialists","Business & Finance",.648],["Medical Transcriptionists","Healthcare Support",.636],["Sales Reps, Wholesale and Manufacturing","Sales",.628],["Database Architects","Computer & Math",.579],["Financial and Investment Analysts","Business & Finance",.572],["Software QA Analysts and Testers","Computer & Math",.519],["Statistical Assistants","Office & Admin",.51],["Information Security Analysts","Computer & Math",.486],["Web Developers","Computer & Math",.48],["Mathematical Science Occupations, All Other","Computer & Math",.479],["Technical Writers","Arts & Media",.475],["Computer User Support Specialists","Computer & Math",.469],["Desktop Publishers","Office & Admin",.464],["Data Scientists","Computer & Math",.461],["Public Relations Specialists","Arts & Media",.453],["Secretaries and Administrative Assistants","Office & Admin",.453],["Political Scientists","Life & Social Science",.452],["Office Clerks, General","Office & Admin",.45],["Securities and Financial Sales Agents","Sales",.441],["Social Science Research Assistants","Life & Social Science",.439],["Receptionists and Information Clerks","Office & Admin",.434],["Survey Researchers","Life & Social Science",.432],["Math Teachers, Postsecondary","Education & Library",.43],["Interpreters and Translators","Arts & Media",.43],["Operations Research Analysts","Computer & Math",.429],["Mathematicians","Computer & Math",.424],["Curators","Education & Library",.412],["Tutors","Education & Library",.408],["Travel Agents","Sales",.405],["HR Assistants","Office & Admin",.405],["Human Resources Specialists","Business & Finance",.403],["Financial Managers","Management",.391],["Switchboard Operators","Office & Admin",.386],["Interviewers","Office & Admin",.385],["Astronomers","Life & Social Science",.385],["Sociologists","Life & Social Science",.383],["Training and Development Managers","Management",.378],["Graphic Designers","Arts & Media",.367],["Medical Secretaries","Office & Admin",.362],["English Language and Literature Teachers","Education & Library",.362],["Engineering Teachers, Postsecondary","Education & Library",.359],["Special Effects Artists and Animators","Arts & Media",.357],["Fine Artists","Arts & Media",.356],["Personal Financial Advisors","Business & Finance",.35],["Accountants and Auditors","Business & Finance",.348],["Court Reporters and Captioners","Arts & Media",.343],["Computer and Information Research Scientists","Computer & Math",.34],["Network and Computer Systems Administrators","Computer & Math",.337],["Database Administrators","Computer & Math",.332],["Sales Engineers","Sales",.322],["Retail Salespersons","Sales",.322],["Psychology Teachers, Postsecondary","Education & Library",.322],["Marketing Managers","Management",.32],["Insurance Sales Agents","Sales",.319],["Chemical Technicians","Life & Social Science",.315],["Judges and Magistrates","Legal",.311]];
+const H=[["None",411],["<10%",162],["10-20%",64],["20-30%",52],["30-40%",32],["40-50%",24],["50-60%",4],["60%+",7]];
+const $=id=>document.getElementById(id),pc=x=>(x*100).toFixed(x<.1?1:0)+"%";let sel="All";
+const tiles=[["","54%","of 756 occupations show no AI use at all","Occupations scoring zero: cooks, mechanics, lifeguards and similar. The study counts 30% of workers, weighted by employment.","o"],["","67","occupations at 30% exposure or higher","Only 11 occupations reach 50%. Programmers lead at 74.5%, then customer service reps (70.1%) and data entry keyers (67.1%).",""],["","94% vs 33%","Computer & Math: possible vs. observed","LLMs could theoretically speed up 94% of tasks in this group; Claude is seen covering 33%. The gap is room to grow.","w"],["","+0.2 pts","unemployment gap, exposed vs. not","Difference-in-differences after ChatGPT; not statistically different from zero. No systematic rise in unemployment.","o"],["","−14%","job starts, ages 22 to 25, exposed roles","The one early warning: slower entry-level hiring. Barely significant and open to other explanations.","w"]];
+$("tiles").innerHTML=tiles.map(t=>`<div class="tile ${t[4]}" tabindex="0" data-tip="${t[3]}"><b>${t[1]}</b><span>${t[2]}</span></div>`).join("");
+function drawGroups(){$("groups").innerHTML=G.map(g=>`<div class="bar ${sel==g[0]?"sel":""}" tabindex="0" data-g="${g[0]}" data-tip="<b>${g[0]}</b><br>Average exposure ${pc(g[1])}<br>${g[2]} occupations; ${g[4]} at 30% or higher<br>${Math.round(g[3]*100)}% show zero exposure<br>Click to filter roles below."><span>${g[0]}</span><div class="trk"><div class="fill" style="width:${g[1]/.4*100}%"></div></div><span class="v">${pc(g[1])}</span></div>`).join("")}
+$("hist").innerHTML=H.map(h=>`<div data-tip="${h[1]} occupations with exposure ${h[0]==="None"?"of exactly 0":h[0]}" tabindex="0"><i style="height:${Math.max(1,Math.sqrt(h[1]/411)*130)}px"></i>${h[1]}<br>${h[0]}</div>`).join("");
+$("histnote").textContent="Bar heights use a square-root scale so the small tail stays visible. Labels show occupation counts.";
+$("fg").innerHTML='<option>All</option>'+G.map(g=>`<option>${g[0]}</option>`).join("");
+function drawOcc(){const th=+$("th").value/100,q=$("q").value.toLowerCase();$("tv").textContent=Math.round(th*100)+"%";$("fg").value=sel;
+const r=T.filter(t=>(sel=="All"||t[1]==sel)&&t[2]>=th&&t[0].toLowerCase().includes(q));
+$("occs").innerHTML=r.length?r.map(t=>`<div class="occ" data-tip="${t[0]}<br>${t[1]}<br>Observed exposure ${pc(t[2])}: roughly that share of the job is being performed or sped up by AI, weighted toward automation."><div>${t[0]}<small>${t[1]}</small></div><div class="trk"><div class="fill" style="width:${t[2]/.75*100}%;background:${t[2]>=.5?"var(--warn)":"var(--pri)"}"></div></div><b>${pc(t[2])}</b></div>`).join("")+`<p class="note">${r.length} roles shown. Amber = 50% or higher.</p>`:'<p class="note">No roles match. Lower the minimum exposure or clear the search.</p>';drawGroups()}
+function setSel(g){sel=g;drawOcc()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b)setSel(sel==b.dataset.g?"All":b.dataset.g)});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"){const b=e.target.closest("[data-g]");if(b)setSel(sel==b.dataset.g?"All":b.dataset.g)}});
+$("fg").onchange=e=>setSel(e.target.value);$("th").oninput=drawOcc;$("q").oninput=drawOcc;
+$("rs").onclick=()=>{sel="All";$("th").value=30;$("q").value="";drawOcc()};
+const tip=$("tip");function show(el,x,y){tip.innerHTML=el.dataset.tip;tip.style.opacity=1;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(x+14,innerWidth-w-8)+"px";tip.style.top=(y+h+20>innerHeight?y-h-10:y+14)+"px"}
+document.addEventListener("mousemove",e=>{const t=e.target.closest("[data-tip]");t?show(t,e.clientX,e.clientY):tip.style.opacity=0});
+document.addEventListener("focusin",e=>{const t=e.target.closest("[data-tip]");if(t){const r=t.getBoundingClientRect();show(t,r.left+10,r.bottom-10)}});
+document.addEventListener("focusout",()=>tip.style.opacity=0);
+drawOcc();
+</script></body></html>
